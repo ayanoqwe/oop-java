@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student MS — Система управления студентами</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161d;
+  --bg3: #1a1e28;
+  --bg4: #21263300;
+  --surface: #1e2230;
+  --surface2: #252a3a;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f2f8;
+  --text2: #8892aa;
+  --text3: #555e72;
+  --accent: #4f7cff;
+  --accent2: #3a5fe0;
+  --green: #2dd4a0;
+  --green-bg: rgba(45,212,160,0.1);
+  --yellow: #f5c518;
+  --yellow-bg: rgba(245,197,24,0.1);
+  --red: #ff5c72;
+  --red-bg: rgba(255,92,114,0.1);
+  --purple: #a78bfa;
+  --purple-bg: rgba(167,139,250,0.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 240px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Onest', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+}
+
+/* ── SIDEBAR ─────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 50;
+  transition: transform .3s;
+}
+
+.logo {
+  padding: 28px 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), #7c5cfc);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+.logo h1 {
+  font-size: 15px; font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+.logo p { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+
+.nav-section { padding: 16px 12px 8px; }
+.nav-label {
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  color: var(--text3); text-transform: uppercase;
+  padding: 0 8px; margin-bottom: 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 14px; font-weight: 400;
+  transition: all .15s;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--surface); color: var(--text); }
+.nav-item.active { background: rgba(79,124,255,.12); color: var(--accent); font-weight: 500; }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-item .badge {
+  margin-left: auto; background: var(--surface2); color: var(--text2);
+  font-size: 11px; padding: 2px 7px; border-radius: 999px; font-family: 'JetBrains Mono', monospace;
+}
+.nav-item.active .badge { background: rgba(79,124,255,.2); color: var(--accent); }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── MAIN ─────────────────────────────────────── */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 16px;
+  background: var(--bg);
+  position: sticky; top: 0; z-index: 40;
+}
+.topbar-title { font-size: 18px; font-weight: 600; flex: 1; }
+.topbar-sub { font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: var(--radius-sm);
+  font-family: 'Onest', sans-serif; font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none; transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-ghost { background: var(--surface); color: var(--text2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(255,92,114,.2); }
+.btn-danger:hover { background: rgba(255,92,114,.2); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+.content { padding: 28px 32px; flex: 1; }
+
+/* ── PANELS ───────────────────────────────────── */
+.panel { display: none; animation: fadeIn .2s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── STATS ROW ────────────────────────────────── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  position: relative; overflow: hidden;
+  transition: border-color .2s;
+}
+.stat-card:hover { border-color: var(--border2); }
+.stat-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+}
+.stat-card.blue::before { background: linear-gradient(90deg, var(--accent), #7c5cfc); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.yellow::before { background: var(--yellow); }
+.stat-card.red::before { background: var(--red); }
+.stat-card.purple::before { background: var(--purple); }
+.stat-num { font-size: 32px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.stat-num.blue { color: var(--accent); }
+.stat-num.green { color: var(--green); }
+.stat-num.yellow { color: var(--yellow); }
+.stat-num.red { color: var(--red); }
+.stat-num.purple { color: var(--purple); }
+.stat-lbl { font-size: 12px; color: var(--text3); margin-top: 4px; font-weight: 400; }
+.stat-icon { position: absolute; top: 16px; right: 16px; font-size: 22px; opacity: .3; }
+
+/* ── TABLE ────────────────────────────────────── */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.table-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.table-header h2 { font-size: 15px; font-weight: 600; flex: 1; }
+.search-input {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Onest', sans-serif; font-size: 13px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  width: 240px; outline: none; transition: border-color .15s;
+}
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { border-color: var(--accent); }
+.sort-row { display: flex; gap: 6px; margin-left: 4px; }
+.sort-btn {
+  font-size: 11px; padding: 5px 10px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text3); font-family: 'Onest', sans-serif;
+  transition: all .15s;
+}
+.sort-btn:hover, .sort-btn.active { background: rgba(79,124,255,.12); border-color: rgba(79,124,255,.3); color: var(--accent); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 11px 16px; text-align: left;
+  font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  color: var(--text3); text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,.02);
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,.03); }
+td { padding: 13px 16px; font-size: 13px; vertical-align: middle; }
+
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; flex-shrink: 0;
+}
+.av-blue  { background: rgba(79,124,255,.15); color: var(--accent); }
+.av-teal  { background: rgba(45,212,160,.15); color: var(--green); }
+.av-purp  { background: rgba(167,139,250,.15); color: var(--purple); }
+.av-yell  { background: rgba(245,197,24,.15); color: var(--yellow); }
+.av-red   { background: rgba(255,92,114,.15); color: var(--red); }
+
+.name-cell { display: flex; align-items: center; gap: 10px; }
+.name-cell .name { font-weight: 500; color: var(--text); }
+.name-cell .sub { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; padding: 3px 9px;
+  border-radius: 999px; font-weight: 500;
+}
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-blue { background: rgba(79,124,255,.12); color: var(--accent); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+
+.grade-cell { display: flex; align-items: center; gap: 10px; }
+.grade-bar { width: 70px; height: 4px; background: rgba(255,255,255,.06); border-radius: 2px; overflow: hidden; }
+.grade-fill { height: 100%; border-radius: 2px; }
+.grade-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; min-width: 32px; }
+
+.actions-cell { display: flex; gap: 6px; }
+
+/* ── FORM PANEL ───────────────────────────────── */
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  max-width: 640px;
+}
+.form-card h2 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.form-card p { font-size: 13px; color: var(--text3); margin-bottom: 24px; }
+
+.type-toggle {
+  display: flex; gap: 8px; margin-bottom: 24px;
+  background: var(--bg3); padding: 4px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+  width: fit-content;
+}
+.type-opt {
+  padding: 8px 20px; border-radius: 6px; cursor: pointer;
+  font-size: 13px; font-weight: 400; color: var(--text2);
+  border: none; background: none; font-family: 'Onest', sans-serif;
+  transition: all .15s;
+}
+.type-opt.active { background: var(--accent); color: #fff; font-weight: 500; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-grid.single { grid-template-columns: 1fr; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text3); margin-bottom: 7px; letter-spacing: .03em; }
+.field input, .field select {
+  width: 100%; padding: 10px 14px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: 'Onest', sans-serif; font-size: 13px;
+  outline: none; transition: border-color .15s;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.field input::placeholder { color: var(--text3); }
+.field select option { background: var(--bg3); }
+
+.grad-section {
+  border-top: 1px solid var(--border); padding-top: 20px;
+  margin-top: 4px; display: none;
+}
+.grad-section.show { display: block; }
+.grad-section h3 { font-size: 13px; font-weight: 500; color: var(--purple); margin-bottom: 16px; display: flex; align-items: center; gap: 7px; }
+
+/* ── MODAL ────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 28px; width: 380px; max-width: 94vw;
+  animation: popIn .2s ease;
+}
+@keyframes popIn { from { opacity:0; transform:scale(.95); } to { opacity:1; transform:scale(1); } }
+.modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.modal p { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+
+/* ── DETAIL PANEL ─────────────────────────────── */
+.detail-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px; margin-bottom: 20px;
+  display: flex; gap: 20px; align-items: flex-start;
+}
+.detail-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; flex-shrink: 0;
+}
+.detail-info h2 { font-size: 22px; font-weight: 700; }
+.detail-info p { font-size: 14px; color: var(--text2); margin-top: 6px; }
+.detail-badges { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.detail-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px;
+}
+.detail-card h4 { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px; }
+.detail-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.detail-row:last-child { border-bottom: none; }
+.detail-row .key { color: var(--text3); }
+.detail-row .val { font-weight: 500; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+.course-list { display: flex; flex-direction: column; gap: 8px; }
+.course-chip {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  display: flex; justify-content: space-between;
+  font-size: 12px;
+}
+.course-chip .cn { font-weight: 500; }
+.course-chip .ci { color: var(--text3); }
+
+.grade-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.grade-pill {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 10px;
+  font-size: 12px; font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── STATS PANEL ──────────────────────────────── */
+.chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+}
+.chart-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.bar-chart { display: flex; gap: 8px; align-items: flex-end; height: 120px; }
+.bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bar-g-fill { width: 100%; border-radius: 4px 4px 0 0; transition: height .4s ease; min-height: 4px; }
+.bar-g-lbl { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.bar-g-val { font-size: 11px; color: var(--text2); }
+
+.ranking-list { display: flex; flex-direction: column; gap: 8px; }
+.rank-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg3); border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.rank-num { font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace; width: 20px; }
+.rank-name { flex: 1; font-weight: 500; }
+.rank-score { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text2); }
+
+/* ── TOAST ────────────────────────────────────── */
+.toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 12px 18px;
+  font-size: 13px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  animation: slideIn .25s ease;
+  max-width: 320px;
+}
+@keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+.toast .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.toast.success .dot { background: var(--green); }
+.toast.error .dot { background: var(--red); }
+.toast.info .dot { background: var(--accent); }
+
+/* ── EMPTY ────────────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--text3);
+}
+.empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* ── MOBILE ───────────────────────────────────── */
+.hamburger { display: none; background: none; border: none; color: var(--text); font-size: 20px; cursor: pointer; padding: 4px; }
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .hamburger { display: block; }
+  .content { padding: 20px 16px; }
+  .topbar { padding: 16px 16px; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+  .chart-row { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .table-header { flex-wrap: wrap; }
+  .search-input { width: 100%; }
+  table thead { display: none; }
+  td { display: block; padding: 5px 14px; }
+  td:first-child { padding-top: 12px; }
+  td:last-child { padding-bottom: 12px; }
+  tbody tr { display: block; }
+  .sort-row { display: none; }
+  .detail-hero { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    <h1>Student MS</h1>
+    <p>v1.0 · C++ → Web</p>
+  </div>
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Главное</div>
+      <button class="nav-item active" onclick="nav('students')">
+        <span class="icon">👥</span> Студенты
+        <span class="badge" id="nb-students">0</span>
+      </button>
+      <button class="nav-item" onclick="nav('stats')">
+        <span class="icon">📊</span> Статистика
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Действия</div>
+      <button class="nav-item" onclick="nav('add')">
+        <span class="icon">➕</span> Добавить студента
+      </button>
+      <button class="nav-item" onclick="nav('search')">
+        <span class="icon">🔍</span> Поиск
+      </button>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    SMS &copy; 2025 &nbsp;·&nbsp; OOP / C++
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <div>
+      <div class="topbar-title" id="topbar-title">Все студенты</div>
+      <div class="topbar-sub" id="topbar-sub">Загрузка...</div>
+    </div>
+    <button class="btn btn-primary" onclick="nav('add')">+ Добавить</button>
+  </div>
+
+  <div class="content">
+
+    <!-- PANEL: STUDENTS -->
+    <div class="panel active" id="panel-students">
+      <div class="stats-row" id="mini-stats"></div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <h2>Список студентов</h2>
+          <input class="search-input" placeholder="Поиск по имени..." id="search-all" oninput="renderTable()">
+          <div class="sort-row">
+            <button class="sort-btn active" onclick="setSort('id',this)">ID</button>
+            <button class="sort-btn" onclick="setSort('name',this)">Имя</button>
+            <button class="sort-btn" onclick="setSort('grade',this)">Балл</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Студент</th>
+              <th>Специальность</th>
+              <th>Тип</th>
+              <th>Ср. балл</th>
+              <th>Статус</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody"></tbody>
+        </table>
+        </div>
+        <div class="empty-state" id="empty-state" style="display:none">
+          <div class="emoji">📭</div>
+          <p>Нет студентов. Добавьте первого!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: STATS -->
+    <div class="panel" id="panel-stats">
+      <div class="stats-row" id="stats-cards"></div>
+      <div class="chart-row">
+        <div class="chart-card">
+          <h4>Распределение оценок</h4>
+          <div class="bar-chart" id="grade-chart"></div>
+        </div>
+        <div class="chart-card">
+          <h4>Топ студентов по баллу</h4>
+          <div class="ranking-list" id="ranking-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: ADD -->
+    <div class="panel" id="panel-add">
+      <div class="form-card">
+        <h2>Новый студент</h2>
+        <p>Заполните данные — соответствует классам из C++ кода</p>
+        <div class="type-toggle">
+          <button class="type-opt active" onclick="setType('student',this)">Студент</button>
+          <button class="type-opt" onclick="setType('graduate',this)">Аспирант</button>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>ФИО</label><input id="f-name" placeholder="Айгерим Бекова"></div>
+          <div class="field"><label>Возраст</label><input id="f-age" type="number" min="16" max="80" placeholder="20"></div>
+        </div>
+        <div class="form-grid single">
+          <div class="field"><label>Специальность</label><input id="f-major" placeholder="Информатика"></div>
+        </div>
+        <div class="grad-section" id="grad-section">
+          <h3>🔬 Данные аспиранта</h3>
+          <div class="form-grid single">
+            <div class="field"><label>Тема диссертации</label><input id="f-thesis" placeholder="Машинное обучение в медицине"></div>
+          </div>
+          <div class="form-grid single">
+            <div class="field"><label>Научный руководитель</label><input id="f-supervisor" placeholder="Ахметов Б.Т."></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:20px;justify-content:center;padding:12px" onclick="addStudent()">
+          Добавить студента
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL: SEARCH -->
+    <div class="panel" id="panel-search">
+      <div class="form-card" style="max-width:100%;margin-bottom:20px;padding:20px">
+        <div style="display:flex;gap:10px;align-items:center">
+          <input class="search-input" id="search-q" placeholder="Введите имя или специальность..." style="flex:1;width:auto"
+            oninput="doSearch()">
+          <button class="btn btn-ghost" onclick="doSearch()">Найти</button>
+        </div>
+      </div>
+      <div id="search-results"></div>
+    </div>
+
+    <!-- PANEL: DETAIL -->
+    <div class="panel" id="panel-detail">
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:16px" onclick="nav('students')">← Назад</button>
+      <div id="detail-content"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODALS -->
+<div class="overlay" id="modal-grade">
+  <div class="modal">
+    <h3>Добавить оценку</h3>
+    <p id="mg-desc">Студент</p>
+    <div class="field"><label>Оценка (0 – 100)</label><input id="mg-val" type="number" min="0" max="100" placeholder="85"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-grade')">Отмена</button>
+      <button class="btn btn-primary btn-sm" onclick="submitGrade()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-course">
+  <div class="modal">
+    <h3>Записать на курс</h3>
+    <p id="mc-desc">Студент</p>
+    <div class="field" style="margin-bottom:12px"><label>Название курса</label><input id="mc-name" placeholder="Алгоритмы и структуры данных"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>Кредиты</label><input id="mc-credits" type="number" min="1" max="10" placeholder="4"></div>
+      <div class="field"><label>Преподаватель</label><input id="mc-inst" placeholder="Иванов А.П."></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-course')">Отмена</button>
+      <button class="btn btn-primary btn-sm" onclick="submitCourse()">Записать</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-delete">
+  <div class="modal">
+    <h3>Удалить студента?</h3>
+    <p id="md-desc">Это действие нельзя отменить.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-delete')">Отмена</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDelete()">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+'use strict';
+
+// ── DATA ──────────────────────────────────────────────────
+let nextId = 1;
+let sortMode = 'id';
+let activeGradeId = null;
+let activeCourseId = null;
+let deleteId = null;
+let currentType = 'student';
+
+const AV_COLORS = ['av-blue','av-teal','av-purp','av-yell','av-red'];
+
+let students = [
+  {id:nextId++,type:'student',name:'Айгерим Бекова',age:20,major:'Информатика',
+   grades:[95,88,92],courses:[{name:'Алгоритмы',credits:4,inst:'Иванов А.П.'}]},
+  {id:nextId++,type:'student',name:'Тимур Садыков',age:22,major:'Математика',
+   grades:[70,65,78],courses:[{name:'Линейная алгебра',credits:3,inst:'Петрова М.С.'}]},
+  {id:nextId++,type:'graduate',name:'Дана Нурланова',age:25,major:'Компьютерные науки',
+   grades:[98,95,100],courses:[],thesis:'Машинное обучение в медицине',supervisor:'Ахметов Б.Т.'},
+  {id:nextId++,type:'student',name:'Арман Жаксыбеков',age:21,major:'Физика',
+   grades:[45,55,50],courses:[]},
+];
+
+// ── HELPERS ───────────────────────────────────────────────
+function avg(grades){ return grades.length ? grades.reduce((a,b)=>a+b,0)/grades.length : 0; }
+function letter(a){ return a>=90?'A':a>=80?'B':a>=70?'C':a>=60?'D':'F'; }
+function initials(n){ return n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function avColor(id){ return AV_COLORS[id % AV_COLORS.length]; }
+
+function statusBadge(a){
+  if(a>=90) return '<span class="badge badge-green">🏆 Отличник</span>';
+  if(a>=60) return '<span class="badge badge-yellow">✓ Успевает</span>';
+  return '<span class="badge badge-red">⚠ Задолженность</span>';
+}
+
+function gradeColor(a){
+  if(a>=90) return 'var(--green)';
+  if(a>=60) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function getSorted(arr){
+  let a = [...arr];
+  if(sortMode==='grade') a.sort((x,y)=>avg(y.grades)-avg(x.grades));
+  else if(sortMode==='name') a.sort((x,y)=>x.name.localeCompare(y.name,'ru'));
+  else a.sort((x,y)=>x.id-y.id);
+  return a;
+}
+
+// ── NAVIGATION ────────────────────────────────────────────
+const panels = ['students','stats','add','search','detail'];
+const titles = {
+  students: ['Все студенты', 'Список всех студентов'],
+  stats:    ['Статистика', 'Аналитика и распределение оценок'],
+  add:      ['Добавить студента', 'Новая запись в базе'],
+  search:   ['Поиск', 'Поиск по имени и специальности'],
+  detail:   ['Карточка студента', 'Подробная информация'],
+};
+
+function nav(name){
+  panels.forEach(p=>{
+    document.getElementById('panel-'+p).classList.toggle('active', p===name);
+  });
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.toggle('active', el.textContent.trim().startsWith(
+      name==='students'?'Студенты':name==='stats'?'Статистика':name==='add'?'Добавить':name==='search'?'Поиск':''
+    ));
+  });
+  const [t,s] = titles[name] || ['',''];
+  document.getElementById('topbar-title').textContent = t;
+  document.getElementById('topbar-sub').textContent = s;
+  if(name==='students') renderTable();
+  if(name==='stats') renderStats();
+  // close sidebar on mobile
+  if(window.innerWidth<=768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────
+function renderTable(){
+  const q = (document.getElementById('search-all')||{value:''}).value.toLowerCase();
+  let list = getSorted(students).filter(s=>!q||s.name.toLowerCase().includes(q)||s.major.toLowerCase().includes(q));
+  const tbody = document.getElementById('students-tbody');
+  const empty = document.getElementById('empty-state');
+
+  if(!list.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  const a = avg;
+
+  tbody.innerHTML = list.map(s=>{
+    const av = a(s.grades);
+    const pct = av.toFixed(0);
+    return `<tr>
+      <td>
+        <div class="name-cell">
+          <div class="avatar ${avColor(s.id)}">${initials(s.name)}</div>
+          <div>
+            <div class="name" style="cursor:pointer" onclick="openDetail(${s.id})">${s.name}</div>
+            <div class="sub">ID: ${s.id} · ${s.age} лет</div>
+          </div>
+        </div>
+      </td>
+      <td style="color:var(--text2);font-size:13px">${s.major}</td>
+      <td>${s.type==='graduate'?'<span class="badge badge-purple">Аспирант</span>':'<span class="badge badge-blue">Студент</span>'}</td>
+      <td>
+        <div class="grade-cell">
+          <div class="grade-bar"><div class="grade-fill" style="width:${pct}%;background:${gradeColor(av)}"></div></div>
+          <span class="grade-val" style="color:${gradeColor(av)}">${av.toFixed(1)}</span>
+        </div>
+      </td>
+      <td>${statusBadge(av)}</td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-ghost btn-sm" onclick="openDetail(${s.id})">Открыть</button>
+          <button class="btn btn-ghost btn-sm" onclick="openGrade(${s.id})">+ оценка</button>
+          <button class="btn btn-ghost btn-sm" onclick="openCourse(${s.id})">+ курс</button>
+          <button class="btn btn-danger btn-sm" onclick="openDelete(${s.id})">Удалить</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  renderMiniStats();
+  updateNavBadge();
+}
+
+function renderMiniStats(){
+  const all = students;
+  const totalAvg = all.length ? (all.reduce((a,s)=>a+avg(s.grades),0)/all.length).toFixed(1) : '—';
+  const honors = all.filter(s=>avg(s.grades)>=90).length;
+  const failing = all.filter(s=>avg(s.grades)<60).length;
+  const grads = all.filter(s=>s.type==='graduate').length;
+
+  document.getElementById('mini-stats').innerHTML = `
+    <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-num blue">${all.length}</div><div class="stat-lbl">Всего студентов</div></div>
+    <div class="stat-card green"><div class="stat-icon">📈</div><div class="stat-num green">${totalAvg}</div><div class="stat-lbl">Средний балл</div></div>
+    <div class="stat-card yellow"><div class="stat-icon">🏆</div><div class="stat-num yellow">${honors}</div><div class="stat-lbl">Отличники</div></div>
+    <div class="stat-card red"><div class="stat-icon">⚠️</div><div class="stat-num red">${failing}</div><div class="stat-lbl">Задолженность</div></div>
+    <div class="stat-card purple"><div class="stat-icon">🔬</div><div class="stat-num purple">${grads}</div><div class="stat-lbl">Аспиранты</div></div>
+  `;
+}
+
+function updateNavBadge(){
+  document.getElementById('nb-students').textContent = students.length;
+}
+
+// ── DETAIL ────────────────────────────────────────────────
+function openDetail(id){
+  const s = students.find(x=>x.id===id);
+  if(!s) return;
+  const av = avg(s.grades);
+  const courses = s.courses.length
+    ? s.courses.map(c=>`<div class="course-chip"><span class="cn">${c.name}</span><span class="ci">${c.credits} кред. · ${c.inst}</span></div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px">Курсы не записаны</div>';
+  const gradePills = s.grades.length
+    ? s.grades.map(g=>`<span class="grade-pill" style="color:${gradeColor(g)}">${g}</span>`).join('')
+    : '<span style="color:var(--text3);font-size:13px">Оценок нет</span>';
+  const gradInfo = s.type==='graduate'
+    ? `<div class="detail-card" style="grid-column:span 2">
+        <h4>Данные аспиранта</h4>
+        <div class="detail-row"><span class="key">Диссертация</span><span class="val" style="font-family:inherit;font-size:13px;max-width:60%;text-align:right">${s.thesis||'—'}</span></div>
+        <div class="detail-row"><span class="key">Руководитель</span><span class="val">${s.supervisor||'—'}</span></div>
+      </div>` : '';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-avatar ${avColor(s.id)}" style="font-size:22px;font-weight:700">${initials(s.name)}</div>
+      <div class="detail-info">
+        <h2>${s.name}</h2>
+        <p>${s.major} · ${s.age} лет · ID: ${s.id}</p>
+        <div class="detail-badges">
+          ${s.type==='graduate'?'<span class="badge badge-purple">🔬 Аспирант</span>':'<span class="badge badge-blue">Студент</span>'}
+          ${statusBadge(av)}
+          <span class="badge" style="background:rgba(255,255,255,.06);color:var(--text2)">Балл: ${av.toFixed(1)} (${letter(av)})</span>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="openGrade(${s.id})">+ Оценка</button>
+        <button class="btn btn-ghost btn-sm" onclick="openCourse(${s.id})">+ Курс</button>
+        <button class="btn btn-danger btn-sm" onclick="openDelete(${s.id})">Удалить</button>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-card">
+        <h4>Академические данные</h4>
+        <div class="detail-row"><span class="key">Средний балл</span><span class="val" style="color:${gradeColor(av)}">${av.toFixed(2)}</span></div>
+        <div class="detail-row"><span class="key">Буква</span><span class="val">${letter(av)}</span></div>
+        <div class="detail-row"><span class="key">Кол-во оценок</span><span class="val">${s.grades.length}</span></div>
+        <div class="detail-row"><span class="key">Курсов записано</span><span class="val">${s.courses.length}</span></div>
+      </div>
+      <div class="detail-card">
+        <h4>Оценки</h4>
+        <div class="grade-pills">${gradePills}</div>
+      </div>
+      ${gradInfo}
+      <div class="detail-card" style="grid-column:span 2">
+        <h4>Курсы</h4>
+        <div class="course-list">${courses}</div>
+      </div>
+    </div>
+  `;
+  nav('detail');
+}
+
+// ── STATS ─────────────────────────────────────────────────
+function renderStats(){
+  const all = students;
+  if(!all.length){
+    document.getElementById('stats-cards').innerHTML='<div style="color:var(--text3)">Нет данных</div>';
+    return;
+  }
+  const avgs = all.map(s=>avg(s.grades));
+  const overall = (avgs.reduce((a,b)=>a+b,0)/all.length).toFixed(1);
+  const honors = all.filter(s=>avg(s.grades)>=90).length;
+  const passing = all.filter(s=>avg(s.grades)>=60&&avg(s.grades)<90).length;
+  const failing = all.filter(s=>avg(s.grades)<60).length;
+  const grads = all.filter(s=>s.type==='graduate').length;
+
+  document.getElementById('stats-cards').innerHTML = `
+    <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-num blue">${all.length}</div><div class="stat-lbl">Всего студентов</div></div>
+    <div class="stat-card green"><div class="stat-icon">📈</div><div class="stat-num green">${overall}</div><div class="stat-lbl">Средний балл</div></div>
+    <div class="stat-card yellow"><div class="stat-icon">🏆</div><div class="stat-num yellow">${honors}</div><div class="stat-lbl">Отличники ≥90</div></div>
+    <div class="stat-card blue"><div class="stat-icon">✓</div><div class="stat-num" style="color:var(--accent)">${passing}</div><div class="stat-lbl">Успевают ≥60</div></div>
+    <div class="stat-card red"><div class="stat-icon">⚠</div><div class="stat-num red">${failing}</div><div class="stat-lbl">Задолженность</div></div>
+    <div class="stat-card purple"><div class="stat-icon">🔬</div><div class="stat-num purple">${grads}</div><div class="stat-lbl">Аспиранты</div></div>
+  `;
+
+  // Bar chart
+  const dist = {A:0,B:0,C:0,D:0,F:0};
+  all.forEach(s=>dist[letter(avg(s.grades))]++);
+  const maxD = Math.max(...Object.values(dist),1);
+  const colors = {A:'var(--green)',B:'var(--accent)',C:'var(--yellow)',D:'#f97316',F:'var(--red)'};
+  document.getElementById('grade-chart').innerHTML = Object.entries(dist).map(([l,c])=>
+    `<div class="bar-group">
+      <div class="bar-g-val">${c}</div>
+      <div class="bar-g-fill" style="height:${Math.round(c/maxD*90)}px;background:${colors[l]}"></div>
+      <div class="bar-g-lbl">${l}</div>
+    </div>`
+  ).join('');
+
+  // Ranking
+  const top = [...all].sort((a,b)=>avg(b.grades)-avg(a.grades)).slice(0,5);
+  document.getElementById('ranking-list').innerHTML = top.length
+    ? top.map((s,i)=>`
+      <div class="rank-row">
+        <span class="rank-num">${i+1}</span>
+        <div class="avatar ${avColor(s.id)}" style="width:26px;height:26px;font-size:10px">${initials(s.name)}</div>
+        <span class="rank-name">${s.name}</span>
+        <span class="rank-score" style="color:${gradeColor(avg(s.grades))}">${avg(s.grades).toFixed(1)}</span>
+      </div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px">Нет данных</div>';
+}
+
+// ── ADD ───────────────────────────────────────────────────
+function setType(t, btn){
+  currentType = t;
+  document.querySelectorAll('.type-opt').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('grad-section').classList.toggle('show', t==='graduate');
+}
+
+function addStudent(){
+  const name = document.getElementById('f-name').value.trim();
+  const age = parseInt(document.getElementById('f-age').value);
+  const major = document.getElementById('f-major').value.trim();
+  if(!name){ toast('Введите имя', 'error'); return; }
+  if(!age||age<16||age>80){ toast('Возраст: 16–80', 'error'); return; }
+  if(!major){ toast('Введите специальность', 'error'); return; }
+
+  const s = {id:nextId++, type:currentType, name, age, major, grades:[], courses:[]};
+  if(currentType==='graduate'){
+    s.thesis = document.getElementById('f-thesis').value.trim() || 'Не указана';
+    s.supervisor = document.getElementById('f-supervisor').value.trim() || 'Не указан';
+  }
+  students.push(s);
+  ['f-name','f-age','f-major','f-thesis','f-supervisor'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  toast(`Добавлен: ${name} (ID ${s.id})`, 'success');
+  nav('students');
+}
+
+// ── SEARCH ────────────────────────────────────────────────
+function doSearch(){
+  const q = (document.getElementById('search-q').value||'').toLowerCase().trim();
+  const el = document.getElementById('search-results');
+  if(!q){ el.innerHTML='<div style="color:var(--text3);font-size:14px;padding:20px 0">Введите запрос для поиска</div>'; return; }
+  const res = students.filter(s=>s.name.toLowerCase().includes(q)||s.major.toLowerCase().includes(q));
+  if(!res.length){ el.innerHTML='<div style="color:var(--text3);font-size:14px;padding:20px 0">Ничего не найдено</div>'; return; }
+  el.innerHTML = `<div style="margin-bottom:12px;font-size:13px;color:var(--text3)">Найдено: ${res.length}</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+    ${res.map(s=>{
+      const av = avg(s.grades);
+      return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:14px">
+        <div class="avatar ${avColor(s.id)}">${initials(s.name)}</div>
+        <div style="flex:1">
+          <div style="font-weight:500;font-size:14px">${s.name}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">${s.major} · ID: ${s.id} · Балл: ${av.toFixed(1)}</div>
+        </div>
+        ${statusBadge(av)}
+        <button class="btn btn-ghost btn-sm" onclick="openDetail(${s.id})">Открыть</button>
+      </div>`;
+    }).join('')}
+    </div>`;
+}
+
+// ── GRADE MODAL ───────────────────────────────────────────
+function openGrade(id){
+  activeGradeId = id;
+  const s = students.find(x=>x.id===id);
+  document.getElementById('mg-desc').textContent = `${s.name} · текущий балл: ${avg(s.grades).toFixed(1)}`;
+  document.getElementById('mg-val').value = '';
+  document.getElementById('modal-grade').classList.add('open');
+}
+function submitGrade(){
+  const g = parseFloat(document.getElementById('mg-val').value);
+  if(isNaN(g)||g<0||g>100){ toast('Оценка: 0–100', 'error'); return; }
+  const s = students.find(x=>x.id===activeGradeId);
+  s.grades.push(g);
+  closeModal('modal-grade');
+  toast(`Оценка ${g} добавлена. Средний балл: ${avg(s.grades).toFixed(1)}`, 'success');
+  renderTable();
+  // refresh detail if open
+  if(document.getElementById('panel-detail').classList.contains('active')) openDetail(activeGradeId);
+}
+
+// ── COURSE MODAL ──────────────────────────────────────────
+function openCourse(id){
+  activeCourseId = id;
+  const s = students.find(x=>x.id===id);
+  document.getElementById('mc-desc').textContent = s.name;
+  ['mc-name','mc-credits','mc-inst'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('modal-course').classList.add('open');
+}
+function submitCourse(){
+  const name = document.getElementById('mc-name').value.trim();
+  const credits = parseInt(document.getElementById('mc-credits').value);
+  const inst = document.getElementById('mc-inst').value.trim();
+  if(!name){ toast('Введите название курса', 'error'); return; }
+  if(!credits||credits<1){ toast('Введите кредиты', 'error'); return; }
+  const s = students.find(x=>x.id===activeCourseId);
+  s.courses.push({name, credits, inst: inst||'—'});
+  closeModal('modal-course');
+  toast(`Записан на курс: ${name}`, 'success');
+  if(document.getElementById('panel-detail').classList.contains('active')) openDetail(activeCourseId);
+}
+
+// ── DELETE MODAL ──────────────────────────────────────────
+function openDelete(id){
+  deleteId = id;
+  const s = students.find(x=>x.id===id);
+  document.getElementById('md-desc').textContent = `Удалить "${s.name}"? Это действие нельзя отменить.`;
+  document.getElementById('modal-delete').classList.add('open');
+}
+function confirmDelete(){
+  const s = students.find(x=>x.id===deleteId);
+  students = students.filter(x=>x.id!==deleteId);
+  closeModal('modal-delete');
+  toast(`Удалён: ${s.name}`, 'info');
+  if(document.getElementById('panel-detail').classList.contains('active')) nav('students');
+  else renderTable();
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ── SORT ─────────────────────────────────────────────────
+function setSort(mode, btn){
+  sortMode = mode;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+function toast(msg, type='info'){
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<div class="dot"></div>${msg}`;
+  wrap.appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+
+// ── CLOSE MODALS ON BG CLICK ──────────────────────────────
+document.querySelectorAll('.overlay').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
+});
+
+// ── INIT ──────────────────────────────────────────────────
+renderTable();
+updateNavBadge();
+</script>
+</body>
+</html>
